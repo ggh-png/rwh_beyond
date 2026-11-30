@@ -20,18 +20,23 @@ def grasp_bridge_nodes(context, simulation):
     segmentation_endpoint = LaunchConfiguration('segmentation_endpoint').perform(context)
     grasp_endpoint = LaunchConfiguration('endpoint').perform(context)
     transport = os.environ.get('RWH_FILE_TRANSPORT')
-    exchange = [{'file_transport': transport}] if transport else []
+    exchange = {'file_transport': transport} if transport else {}
+    file_protocol = LaunchConfiguration('file_protocol').perform(context)
+    if not file_protocol and LaunchConfiguration('mode').perform(context) == 'sim':
+        file_protocol = 'stage_bundle'
+    if file_protocol:
+        exchange['file_protocol'] = file_protocol
     return [
         Node(
             package='rwh_beyond_sam3_bridge', executable='segmentation_action_server',
             name='sam3_bridge', namespace='', output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}, *exchange,
+            parameters=[params_file, {'use_sim_time': use_sim_time}, *([exchange] if exchange else []),
                         *([{'endpoint': segmentation_endpoint}] if segmentation_endpoint else [])],
         ),
         Node(
             package='rwh_beyond_graspgenx_bridge', executable='inference_action_server',
             name='graspgenx_bridge', namespace='', output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}, *exchange,
+            parameters=[params_file, {'use_sim_time': use_sim_time}, *([exchange] if exchange else []),
                         *([{'endpoint': grasp_endpoint}] if grasp_endpoint else [])],
         ),
     ]
@@ -64,6 +69,9 @@ def generate_launch_description():
         DeclareLaunchArgument('d435_depth_profile', default_value='480x270x6'),
         DeclareLaunchArgument('d435_color_profile', default_value='424x240x6'),
         DeclareLaunchArgument('mode', default_value='sim', choices=['sim', 'real']),
+        DeclareLaunchArgument(
+            'file_protocol', default_value='', choices=['', 'flat', 'stage_bundle'],
+            description='File inference protocol (simulation default: stage_bundle)'),
         DeclareLaunchArgument('start_sensors', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('enable_lidar', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('enable_d405', default_value='true', choices=['true', 'false']),

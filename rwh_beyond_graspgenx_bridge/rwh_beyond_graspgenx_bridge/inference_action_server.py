@@ -25,7 +25,7 @@ class InferenceActionServer(Node):
                             ('allow_mock_segmentation', False), ('min_points', 100), ('max_points', 200000), ('max_grasps', 1000),
                             ('max_depth_pixels', 2073600), ('sensor_sync_tolerance', 0.1)]:
             self.declare_parameter(name, value)
-        self.exchange = Exchange(self)
+        self.exchange = Exchange(self, compress_ssh=True)
         self.endpoint = self.get_parameter('endpoint').value
         self.timeout = float(self.get_parameter('timeout').value)
         self.minimum = self.get_parameter('min_points').value
@@ -55,6 +55,10 @@ class InferenceActionServer(Node):
             response.success = False
             response.message = str(error)
         return response
+
+    def destroy_node(self):
+        self.exchange.close()
+        return super().destroy_node()
 
     def goal(self, goal):
         if not self.lock.acquire(blocking=False):
@@ -165,6 +169,7 @@ def main(args=None):
     node = InferenceActionServer()
     executor = MultiThreadedExecutor(num_threads=3)
     executor.add_node(node)
+    node.exchange.start()
     try:
         executor.spin()
     except (KeyboardInterrupt, ExternalShutdownException):

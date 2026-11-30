@@ -57,14 +57,24 @@ fi
 
 GPU 서버에서 기존 [SAM 3·GraspGenX 컨테이너](inference-server-operation.md)를 켭니다. 파일 워커는 서버의 로컬 모델 포트를 사용합니다. 워커를 실행하는 Python 환경에 NumPy, Pillow, pyzmq, msgpack, msgpack-numpy가 필요합니다.
 
-BEYOND 저장소 루트에서 아래 명령을 실행합니다. GraspGenX를 `5556`으로 공개한 배포라면 `--grasp-endpoint`의 포트를 바꿉니다.
+BEYOND 저장소 루트에서 아래 명령을 실행합니다. GraspGenX를 `5556`으로 공개한 배포라면 `--grasp-endpoint`를 `tcp://127.0.0.1:5556`으로 지정합니다.
 
 ```bash
 PYTHONPATH=./rwh_beyond_model_utils python3 -m rwh_beyond_model_utils.file_exchange_worker \
+  --stage-bundles \
   --root "$HOME/beyond_demo/com_msgs" \
   --sam-endpoint tcp://127.0.0.1:5567 \
   --grasp-endpoint tcp://127.0.0.1:5566
 ```
+
+BT 시뮬레이션은 기본으로 워커의 `--stage-bundles` 형식에 맞춰 요청합니다.
+기존 파일 형식으로 실행할 경우 워커에서 이 옵션을 빼고 BT 런치에 `file_protocol:=flat`을 지정합니다.
+실물 BT는 기본으로 기존 파일 형식을 사용하며, 두 브리지의 `file_protocol` 설정을 `stage_bundle`로 지정하면 stage bundle 워커에 연결할 수 있습니다.
+
+각 브리지는 시작할 때 SSH 연결을 백그라운드에서 열고 이후 추론 요청에 재사용합니다.
+GraspGenX 단계의 SSH 연결은 파지 결과 JSON을 전송할 때 압축을 사용합니다.
+결과 확인 간격의 기본값은 브리지의 `file_poll_seconds`와 워커의 `--poll-seconds` 모두 0.05초입니다.
+`shared`에서는 이 간격에 더해 공유 마운트나 별도 전송 도구에서 파일이 보이기까지의 시간이 걸립니다.
 
 GPU 서버에서는 SSH 전송을 받는 계정과 파일 워커가 동일한 요청 경로를 사용해야 합니다. 초기 배포의 워커는 서버가 재시작되면 다시 실행합니다.
 
@@ -80,7 +90,10 @@ ros2 action send_goal /run_demo rwh_beyond_msgs/action/RunDemo \
 
 파일 모드의 액션 요청이 승인되면 로봇이 동작 트리를 실행하기 전에 요청 폴더 하나를 만듭니다. 폴더 이름은 `20261125143230`처럼 **로봇 컨테이너 시간대의 초 단위 시각**을 사용합니다. 같은 초의 이름이 이미 있으면 다음 빈 초를 사용합니다. GPU 서버는 첫 전송이 도착하면 같은 이름의 폴더를 만듭니다.
 
-정면 파일은 아래 표의 이름을 사용합니다. 다중 시점으로 재시도하면 `left_tx_image.png`, `right_rx_mask.png`, `fused_rx_grasp_data.json`처럼 파일명 앞에 시점을 붙여 같은 폴더에 저장합니다.
+아래 표는 파일명의 접미사를 보여 줍니다. 시뮬레이션에서는 파일명 앞에 시점, 추론 단계, 시도 번호를 붙입니다.
+예를 들어 정면 SAM 요청과 결과는 `front.sam.attempt01.ready.json`과 `front.sam.attempt01.rx_mask.png`이고,
+융합 점군의 파지 결과는 `fused.grasp.attempt01.rx_grasp_data.json`입니다.
+기존 파일 형식에서는 정면 파일에 접두사가 없고 다른 시점에는 `left_`, `right_`, `fused_` 등을 붙입니다.
 
 | 파일 | 내용 |
 |---|---|

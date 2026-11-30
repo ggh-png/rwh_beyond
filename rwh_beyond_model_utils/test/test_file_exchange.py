@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import sys
 import threading
 import time
@@ -6,7 +7,9 @@ import time
 import numpy as np
 import pytest
 
-from rwh_beyond_model_utils.file_exchange import FileClient, GRASP, SAM, read_pcd, pcd_bytes
+from rwh_beyond_model_utils.file_exchange import (
+    FileClient, GRASP, SAM, SshConnectionLost, read_pcd, pcd_bytes,
+)
 from rwh_beyond_model_utils.file_exchange_worker import process_stage
 from rwh_beyond_model_utils.zmq_client import ProtocolError, RequestCanceled, ServerError
 
@@ -14,8 +17,8 @@ JOB = '20261125143230'
 HEADER = {'frame_id': 'camera_optical', 'stamp': {'sec': 7, 'nanosec': 22}}
 
 
-def client(root):
-    return FileClient('shared', str(root), str(root), '', 22, 0.1)
+def client(root, protocol='flat'):
+    return FileClient('shared', str(root), str(root), '', 22, 0.1, protocol)
 
 
 def run(client, view, payload, timeout=3, canceled=lambda: False):
@@ -36,12 +39,12 @@ def fake_model(endpoint, payload, timeout):
     return dict(grasps=np.eye(4)[None, :, :], confidences=np.array([0.8]), gripper_name='piper_hand')
 
 
-def complete(root, stage, view, rpc=fake_model):
+def complete(root, stage, view, rpc=fake_model, attempt=None):
     directory = root / JOB
     def watch():
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
-            if process_stage(directory, view, stage, stage, 1, rpc):
+            if process_stage(directory, view, stage, stage, 1, rpc, attempt=attempt):
                 return
             time.sleep(0.01)
     worker = threading.Thread(target=watch)
@@ -68,6 +71,30 @@ def test_two_stages_and_multiple_views(tmp_path):
         assert (tmp_path / JOB / f'{view}_rx_mask.png').is_file()
     assert (tmp_path / JOB / 'rx_mask.png').is_file()
     assert (tmp_path / JOB / 'fused_rx_grasp_data.json').is_file()
+
+
+def test_stage_bundle_uses_attempt_scoped_inputs_and_results(tmp_path):
+    transport = client(tmp_path, 'stage_bundle')
+    for attempt in (1, 2):
+        worker = complete(tmp_path, SAM, 'front', attempt=attempt)
+        result = run(transport, 'front', sam_request())
+        worker.join()
+        assert result['mask'].sum() == 80
+        directory = tmp_path / JOB
+        key = f'front.sam.attempt{attempt:02d}'
+        ready = json.loads((directory / f'{key}.ready.json').read_bytes())
+        receipt = json.loads((directory / f'{key}.result.json').read_bytes())
+        assert ready['attempt'] == receipt['attempt'] == attempt
+        assert ready['stage'] == receipt['stage'] == 'sam'
+        assert (directory / f'{key}.rx_mask.png').is_file()
+
+    worker = complete(tmp_path, GRASP, 'fused', attempt=1)
+    response = run(transport, 'fused', dict(
+        action='infer', point_cloud=np.ones((150, 3)), gripper_name='piper_hand',
+        num_grasps=10, topk_num_grasps=1, grasp_threshold=-1))
+    worker.join()
+    assert response['confidences'] == [0.8]
+    assert (directory / 'fused.grasp.attempt01.rx_grasp_data.json').is_file()
 
 
 def test_incomplete_upload_is_ignored_and_canceled_job_keeps_inputs(tmp_path):
@@ -107,3 +134,21 @@ def test_ssh_upload_survives_multiple_poll_intervals(tmp_path):
                      'import sys,time; time.sleep(0.45); sys.stdout.buffer.write(sys.stdin.buffer.read())']
     payload = bytes(range(256)) * 8192
     assert transport._ssh('unused', time.monotonic() + 3, lambda: False, payload) == payload
+
+
+def test_ssh_read_reconnects_without_republishing(tmp_path, monkeypatch):
+    transport = FileClient('ssh', str(tmp_path), '~/exchange', 'example.org', 22, 0.05)
+    transport.session = object()
+    calls = []
+
+    def ssh(command, *args, **kwargs):
+        calls.append(command)
+        if len(calls) == 1:
+            raise SshConnectionLost('connection dropped')
+        return b'receipt'
+
+    monkeypatch.setattr(transport, '_ssh', ssh)
+    receipt = Path(JOB) / 'sam.result.json'
+    assert transport._read(receipt, time.monotonic() + 1, lambda: False) == b'receipt'
+    assert calls[0] == calls[1]
+    assert (tmp_path / receipt).read_bytes() == b'receipt'

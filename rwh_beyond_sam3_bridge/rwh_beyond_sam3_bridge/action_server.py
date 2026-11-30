@@ -35,6 +35,10 @@ class SegmentationActionServer(Node):
         self.health_service = self.create_service(
             Trigger, 'sam3/health', self.health, callback_group=self.group)
 
+    def destroy_node(self):
+        self.exchange.close()
+        return super().destroy_node()
+
     def goal(self, _):
         return GoalResponse.ACCEPT if self.lock.acquire(False) else GoalResponse.REJECT
 
@@ -96,6 +100,7 @@ def main(args=None):
     node = SegmentationActionServer()
     executor = MultiThreadedExecutor(num_threads=3)
     executor.add_node(node)
+    node.exchange.start()
     try:
         executor.spin()
     except (KeyboardInterrupt, ExternalShutdownException):
