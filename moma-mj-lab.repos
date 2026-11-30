@@ -2,19 +2,19 @@ repositories:
   rwh_beyond_interfaces:
     type: git
     url: https://github.com/ggh-png/rwh_beyond_interfaces.git
-    version: v2.0.0
+    version: v2.0.1
   agx_arm_ros:
     type: git
     url: https://github.com/ggh-png/agx_arm_ros.git
-    version: v2.0.0
+    version: v2.0.1
   moma-mj-lab:
     type: git
     url: https://github.com/ggh-png/moma-mj-lab.git
-    version: v2.0.0
+    version: v2.0.1
   ros_runner:
     type: git
     url: https://github.com/ggh-png/ros_runner.git
-    version: v2.0.0
+    version: v2.0.1
   realsense-ros:
     type: git
     url: https://github.com/realsenseai/realsense-ros.git

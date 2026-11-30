@@ -1,3 +1,17 @@
+# v2.0.1 — 2026-11-30
+
+- Use stage bundle requests and results for file-mode MuJoCo simulation. Real BT defaults to the flat file protocol and can opt into stage bundles.
+- Open persistent SSH connections when the SAM 3 and GraspGenX bridges start. Reuse the connections across requests and compress GraspGenX transfers.
+- Poll for files every 50 ms by default on both the bridges and the file worker.
+- Validate the requested RunDemo mode against the Runner's inference transport.
+- Pin compatible 2.0.1 releases of the ROS interfaces, PiPER ROS integration, MuJoCo stack, and Runner in `moma-mj-lab.repos`. Initialize the PiPER URDF submodule recursively. The standard PiPER model and MuJoCo joint5 range are ±75°.
+
+## Validation
+
+A MuJoCo Coca-Cola can pick completed over SSH with the deployed SAM 3 and GraspGenX models. Both bridges reused their startup connections and received the expected files. The model utilities and GraspGenX bridge passed 40 tests.
+
+The deployed pyAgxArm SDK also uses ±75° for standard PiPER joint5. That SDK change lives outside the tagged repositories. Verify the SDK and controller limits separately on physical installations.
+
 # v2.0.0 — 2026-11-26
 
 - Add file inference for SAM 3 and GraspGenX. Set `inference_transport` in `ros_runner/config/runners.yaml` to `direct`, `ssh`, or `shared`.
