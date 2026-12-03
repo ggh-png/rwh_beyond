@@ -1,3 +1,9 @@
+# v2.1.0 — 2026-12-03
+
+- Build and run SAM 3 and GraspGenX on Jetson Orin NX with ARM64 NVIDIA PyTorch images and local RPC.
+- Sync the deployed Unitree BT and MoveIt parameters. Multiview retains front and fused observations and uses a fixed 30 mm closing gap with a 35° maximum approach tilt.
+- Update the RViz configuration and deployment documentation. Pin Runner v2.1.0 for onboard selection and file protocol control.
+
 # v2.0.1 — 2026-11-30
 
 - Use stage bundle requests and results for file-mode MuJoCo simulation. Real BT defaults to the flat file protocol and can opt into stage bundles.

@@ -13,9 +13,10 @@
 
 컨테이너 관련 내용은 별도 페이지로 옮겼습니다.
 
-- [tar 파일 받기·이미지 로드](docker-containers.md#deployment-containers)
-- [이미지별 컨테이너 생성 명령](docker-containers.md#container-one-liners)
-- [컨테이너 시작·접속](docker-containers.md#container-shell)
+- [이미지 로드](docker-containers.md#load-images)
+- [로봇 컨테이너 생성](docker-containers.md#create-robot-snapshot)
+- [컨테이너 시작과 Runner 활성화](docker-containers.md#start-robot-snapshot)
+- [20261117 배포 복원](docker-containers.md#deployment-containers)
 - [wsyoon_data와 지도 파일](docker-containers.md#persistent-data)
 - [Docker·Podman 배포 helper](docker-containers.md#robot-helper)
 
@@ -107,3 +108,7 @@ colcon test-result --test-result-base build/rwh_beyond_navigator --verbose
 `colcon build`를 실행합니다. 실행 중인 ROS 노드는 재빌드 후 재시작해야 합니다.
 
 [실행 가이드](grasp-pipeline-guide.md) · [런타임 설정](piper-runtime.md)
+
+### Jetson 온보드 모델
+
+Unitree의 SAM 3와 GraspGenX 이미지 빌드 및 Runner 연결 방법은 [온보드 추론](../deploy/jetson-models/README.md)을 참고합니다.

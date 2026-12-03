@@ -7,7 +7,7 @@ SAM 3와 GraspGenX는 ROS 컨테이너와 분리한 GPU 프로세스로 실행�
 ## 배포 모델 컨테이너 생성 { #deployment-model-containers }
 
 `/home/ggh/RWH/beyond`의 **20261117 배포 아카이브**를 받은 경우 이 절을 사용합니다.
-[이미지 불러오기](docker-containers.md#load-images)를 먼저 수행합니다.
+[이미지 불러오기](docker-containers.md#load-images-20261117)를 먼저 수행합니다.
 다른 GPU 호스트에 복사했다면 `cd` 경로를 실제 배포 폴더로 바꿉니다.
 `compose.models.yaml`과 `scripts/models.sh`는 이 배포 폴더에 포함된 파일입니다.
 

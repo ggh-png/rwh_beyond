@@ -81,7 +81,8 @@ def test_beyond_backends_share_planning_parameters(tmp_path, octomap):
         for i in range(1, 7))
     assert controller['arm_start_tolerance'] == expected['trajectory_execution.allowed_start_tolerance']
     assert controller['camera_rate'] == 5.0
-    assert controller['gripper_close_width'] == .04
+    assert controller['gripper_close_width'] == settings['bt_navigator']['ros__parameters'][
+        'bt_motion']['gripper_close_width']
     assert controller['gripper_close_duration'] == 2.75
 
 

@@ -61,7 +61,7 @@ ros2 action send_goal /run_demo rwh_beyond_msgs/action/RunDemo \
 개방 실패 시 새 집기를 중단합니다. 배치 위치로 이동하는 기능은 `mode: 2`를 사용합니다.
 
 고정 폭이 필요하면 현재 지원되는 대체 트리 `demo.xml`을 `behavior_tree`에 지정합니다.
-이 트리는 `gripper_close_width=0.04m`를 사용하고, 기존 부착이 있으면 새 집기를 거부합니다.
+이 트리는 `gripper_close_width=0.03m`를 사용하고, 기존 부착이 있으면 새 집기를 거부합니다.
 [트리 선택과 차이](bt-flows.md#fixed-width-pick) · [오류 진단](grasp-troubleshooting.md)
 
 ## 다중 시점 점군으로 집기 { #multiview }
@@ -140,7 +140,7 @@ front 관절 자세를 거쳐 home으로 이동합니다. 모든 집기 시도�
 4. `BuildFusedObjectCloud`: base 좌표계에서 같은 voxel의 점을 평균내 중복을 줄입니다.
 5. 마지막 촬영의 optical 좌표계와 stamp로 변환해 기존 `InferGrasps`에 전달합니다.
 6. `SelectFeasibleGrasp fusion="{fusion}"`이 원본 관측으로 융합 결과를 재계산해 검증한 후,
-   기존 폭 추정·사전 접근·파지·부착·리프트 흐름을 실행합니다.
+   고정 닫기 폭을 사용하는 사전 접근·파지·부착·리프트 흐름을 실행합니다.
 
 base 좌표계 디버그 점군은 `/grasp/fused_object_cloud`에서 확인합니다.
 GraspGenX에는 마지막 카메라 좌표계 점군을 전달하므로 모델의 기존 입력·출력 규약과

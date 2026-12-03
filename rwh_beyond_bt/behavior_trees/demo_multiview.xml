@@ -49,7 +49,7 @@
                            fusion=""
                            cloud="{object_cloud}"
                            candidates="{grasps}"
-                           use_estimated_width="true"
+                           use_estimated_width="false"
                            lift_distance="0.08"/>
       <MoveToPregrasp plan="{grasp_plan}"/>
       <ApproachGrasp plan="{grasp_plan}"/>
@@ -74,7 +74,7 @@
                            fusion="{fusion}"
                            cloud="{object_cloud}"
                            candidates="{grasps}"
-                           use_estimated_width="true"
+                           use_estimated_width="false"
                            lift_distance="0.08"/>
       <MoveToPregrasp plan="{grasp_plan}"/>
       <ApproachGrasp plan="{grasp_plan}"/>

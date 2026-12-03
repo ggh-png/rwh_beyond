@@ -1,0 +1,11 @@
+FROM nvcr.io/nvidia/pytorch:25.06-py3-igpu
+ARG GRASPGENX_REF=44eb1d77d6d27bc97ee361e3afb717a2115e30a9
+WORKDIR /opt/GraspGenX
+RUN git init . && git fetch --depth 1 https://github.com/NVlabs/GraspGenX.git "$GRASPGENX_REF" \
+    && git checkout --detach FETCH_HEAD
+RUN python -c "from importlib.metadata import version; print(*(name + '==' + version(name) for name in ('torch', 'torchvision')), sep='\n')" > /tmp/jetson-torch.txt \
+    && python -m pip install --no-cache-dir --pre -c /tmp/jetson-torch.txt '.[serve]'
+ENV PYTHONPATH=/opt/GraspGenX HF_HOME=/data/cache/huggingface XDG_CACHE_HOME=/data/cache
+COPY scripts /opt/deploy/scripts
+COPY config /opt/deploy/config
+CMD ["bash", "/opt/deploy/scripts/start_server.sh"]

@@ -1,0 +1,10 @@
+FROM nvcr.io/nvidia/pytorch:25.06-py3-igpu
+ARG SAM3_COMMIT=f1647e8d0c1d280991f4d1b7d974c2704537fe66
+RUN git init /opt/sam3 && git -C /opt/sam3 fetch --depth 1 https://github.com/facebookresearch/sam3.git "$SAM3_COMMIT" \
+    && git -C /opt/sam3 checkout --detach FETCH_HEAD
+RUN python -c "from importlib.metadata import version; print(*(name + '==' + version(name) for name in ('torch', 'torchvision')), sep='\n')" > /tmp/jetson-torch.txt \
+    && python -m pip install --no-cache-dir --pre -c /tmp/jetson-torch.txt 'numpy>=1.26,<2' 'timm>=1.0.17,<1.1' ftfy==6.1.1 'iopath>=0.1.10' einops 'setuptools<81' pycocotools hydra-core psutil pyzmq msgpack msgpack-numpy \
+    && python -m pip install --no-cache-dir --no-deps /opt/sam3
+COPY server.py segmentation_core.py wire.py /opt/segmentation/
+ENV PYTHONPATH=/opt/sam3:/opt/segmentation SAM3_CHECKPOINT=/data/models/sam3.pt
+CMD ["python", "-u", "/opt/segmentation/server.py", "--endpoint", "tcp://0.0.0.0:5567"]

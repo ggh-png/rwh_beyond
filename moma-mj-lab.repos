@@ -14,7 +14,7 @@ repositories:
   ros_runner:
     type: git
     url: https://github.com/ggh-png/ros_runner.git
-    version: v2.0.1
+    version: v2.1.0
   realsense-ros:
     type: git
     url: https://github.com/realsenseai/realsense-ros.git

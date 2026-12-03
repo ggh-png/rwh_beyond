@@ -3,7 +3,7 @@
 로봇 컨테이너와 GPU 서버가 이미지·점군·추론 결과를 파일로 주고받는 설정입니다. 로봇에서 모델 포트에 접근하기 어려운 환경에서도 SSH로 서버에 접속할 수 있으면 사용할 수 있습니다.
 
 !!! note "적용 버전"
-    이 페이지는 `v2.0.1` 기준입니다. 저장소의 `moma-mj-lab.repos`으로 관련 패키지를 함께 갱신하고 빌드하세요. 초기 `v2.0.0` 배포본과 `legacy-real-2026-11-26`에서 `mode: 1`은 기존 모델 연결로 집기를 실행합니다.
+    이 페이지는 `v2.1.0` 기준입니다. 저장소의 `moma-mj-lab.repos`으로 관련 패키지를 함께 갱신하고 빌드하세요. 초기 `v2.0.0` 배포본과 `legacy-real-2026-11-26`에서 `mode: 1`은 기존 모델 연결로 집기를 실행합니다.
 
 ## 호출 모드
 
@@ -67,9 +67,9 @@ PYTHONPATH=./rwh_beyond_model_utils python3 -m rwh_beyond_model_utils.file_excha
   --grasp-endpoint tcp://127.0.0.1:5566
 ```
 
-BT 시뮬레이션은 기본으로 워커의 `--stage-bundles` 형식에 맞춰 요청합니다.
+BT에서 위 워커를 사용하려면 `file_protocol:=stage_bundle`을 지정합니다.
 기존 파일 형식으로 실행할 경우 워커에서 이 옵션을 빼고 BT 런치에 `file_protocol:=flat`을 지정합니다.
-실물 BT는 기본으로 기존 파일 형식을 사용하며, 두 브리지의 `file_protocol` 설정을 `stage_bundle`로 지정하면 stage bundle 워커에 연결할 수 있습니다.
+Runner를 사용하는 경우 `runners.yaml`의 `file_protocol`을 워커와 동일하게 `flat` 또는 `stage_bundle`로 지정합니다.
 
 각 브리지는 시작할 때 SSH 연결을 백그라운드에서 열고 이후 추론 요청에 재사용합니다.
 GraspGenX 단계의 SSH 연결은 파지 결과 JSON을 전송할 때 압축을 사용합니다.

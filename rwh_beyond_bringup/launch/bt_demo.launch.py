@@ -23,7 +23,7 @@ def grasp_bridge_nodes(context, simulation):
     exchange = {'file_transport': transport} if transport else {}
     file_protocol = LaunchConfiguration('file_protocol').perform(context)
     if not file_protocol and LaunchConfiguration('mode').perform(context) == 'sim':
-        file_protocol = 'stage_bundle'
+        file_protocol = 'flat'
     if file_protocol:
         exchange['file_protocol'] = file_protocol
     return [
@@ -71,7 +71,7 @@ def generate_launch_description():
         DeclareLaunchArgument('mode', default_value='sim', choices=['sim', 'real']),
         DeclareLaunchArgument(
             'file_protocol', default_value='', choices=['', 'flat', 'stage_bundle'],
-            description='File inference protocol (simulation default: stage_bundle)'),
+            description='File inference protocol (simulation default: flat)'),
         DeclareLaunchArgument('start_sensors', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('enable_lidar', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('enable_d405', default_value='true', choices=['true', 'false']),

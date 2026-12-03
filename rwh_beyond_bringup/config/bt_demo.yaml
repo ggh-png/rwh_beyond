@@ -74,15 +74,14 @@ bt_navigator:
       # MoveIt에서 목표 자세와 Cartesian 경로를 계산할 공구 중심(TCP) 링크입니다.
       tcp_link: tcp_link
       # 최종 파지 자세에서 접근축 반대 방향으로 떨어진 사전 접근 거리입니다(m).
-      # 0이면 최종 파지 자세까지 한 번에 계획합니다.
-      pregrasp_distance: 0.0
+      pregrasp_distance: 0.1
       # 파지 후 베이스 +Z 방향으로 들어 올리는 거리입니다(m).
       lift_distance: 0.08
       # 모델 파지 좌표계에서 TCP 좌표계로 변환하는 평행 이동 [X, Y, Z]입니다(m).
       model_to_tcp_xyz:
       - 0.0
       - 0.0
-      - 0.16 # 0.13
+      - 0.13
       # 모델 파지 좌표계에서 TCP 좌표계로 변환하는 회전 [roll, pitch, yaw]입니다(rad).
       model_to_tcp_rpy:
       - 0.0
@@ -91,7 +90,7 @@ bt_navigator:
       # 실제 도달 가능성·경로 검사에 사용할 최대 후보 개수입니다.
       max_candidates: 1000
       # 수직 아래로 향하는 접근 방향에서 허용할 최대 기울기입니다(도, 0~180).
-      grasp_top_down_max_angle_deg:  55.0
+      grasp_top_down_max_angle_deg:  35.0
       # 최종 파지 TCP가 추정 지지면 높이보다 확보해야 하는 최소 높이입니다(m).
       grasp_table_clearance_m: 0.01
       # 대상 물체 경계 검사에 더하는 허용 여유입니다(m). 높이 필터가 켜지면 수평 X·Y 경계에 적용합니다.
@@ -129,9 +128,9 @@ bt_navigator:
       # 실물 관절 피드백의 최신 상태 판정에 사용하는 제한 시간입니다(초).
       hardware_feedback_timeout: 1.0
       # 관측·홈·사전 접근·배치 우회 등 일반 관절 계획의 최대 속도 배율입니다(0 초과~1 이하).
-      moveit_velocity_scaling_factor: 0.7
+      moveit_velocity_scaling_factor: 0.5
       # 일반 계획의 최대 가속도 배율입니다(0 초과~1 이하).
-      moveit_acceleration_scaling_factor: 1.0
+      moveit_acceleration_scaling_factor: 0.5
       # 파지 접근·리프트·직선 배치의 Cartesian 경로 속도 배율입니다. 관측 이동에는 적용하지 않습니다(0 초과~1 이하).
       moveit_cartesian_velocity_scaling_factor: 0.5
       # Cartesian 경로의 가속도 배율입니다(0 초과~1 이하).
@@ -172,9 +171,9 @@ bt_navigator:
       # 그리퍼 열기 목표인 손가락 사이 간격입니다(m). 가변 폭 명령도 이 값과 PiPER 상한 0.10m로 제한합니다.
       gripper_open_width: 0.10
       # 고정 폭 BT의 그리퍼 닫기 목표 간격입니다(m). 폭 추정 BT는 선택한 후보의 가변 폭을 사용합니다.
-      gripper_close_width: 0.04
+      gripper_close_width: 0.03
       # 그리퍼 닫기 명령의 목표 동작 시간입니다(초).
-      gripper_close_duration: 1.0
+      gripper_close_duration: 2.0
       # 실물 팔의 관절 목표 도달 판정에 사용하는 위치 허용 오차입니다(rad).
       physical_position_tolerance: 0.03
     # 노드 간 생존 확인(bond)의 하트비트 시간 초과 판정을 비활성화합니다.
@@ -273,6 +272,7 @@ bt_lifecycle_manager:
 sam3_bridge:
   # 이 노드에 전달할 ROS 2 파라미터입니다.
   ros__parameters:
+    file_protocol: flat
     # true이면 /clock의 시뮬레이션 시간을 사용합니다. launch의 실행 모드 설정으로 덮어쓸 수 있습니다.
     use_sim_time: true
     # 외부 추론 서버의 통신 주소입니다.
@@ -285,6 +285,7 @@ sam3_bridge:
 graspgenx_bridge:
   # 이 노드에 전달할 ROS 2 파라미터입니다.
   ros__parameters:
+    file_protocol: flat
     # true이면 /clock의 시뮬레이션 시간을 사용합니다. launch의 실행 모드 설정으로 덮어쓸 수 있습니다.
     use_sim_time: true
     # 외부 추론 서버의 통신 주소입니다.
@@ -303,10 +304,10 @@ graspgenx_bridge:
     max_depth_pixels: 2073600
     # 센서 입력 타임스탬프 사이에 허용하는 시간 차이입니다(초).
     sensor_sync_tolerance: 0.1
-# 실물·시뮬레이션 move_group의 OMPL·실행 감시 설정입니다. 사용 중인 PiPER 프로필을 재시작해야 적용됩니다.
+# 실물 move_group에 전달할 OMPL·실행 감시 설정입니다. piper_moveit을 재시작해야 적용됩니다.
 # 위 bt_motion은 BT 요청별 설정이며 bt_demo를 다시 시작해야 반영됩니다. XML 선택값은 별도로 유지합니다.
 move_group:
-  # 두 모드에서 PiPER MoveIt launch가 이 설정을 읽습니다.
+  # 이 설정은 실물 MoveIt launch가 읽어 move_group에 직접 전달합니다.
   ros__parameters:
     # OMPL 팔 계획 그룹 설정입니다. move_group에 직접 전달하며 piper_moveit 재시작 후 적용합니다.
     ompl:

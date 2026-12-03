@@ -5,7 +5,10 @@
 GPU 모델 서버와 필요한 네트워크 연결을 먼저 준비합니다.
 서버 접속·컨테이너 시작·모델 health는 [외부 GPU 추론 서버 운영](inference-server-operation.md)을 따릅니다.
 
-## 1. 환경과 runner 시작
+## 1. 환경과 Runner 시작
+
+자동 시작되는 로봇 스냅샷은 [컨테이너 시작과 Runner 활성화](docker-containers.md#start-robot-snapshot)에서
+기존 `/ros_runner`를 활성화합니다. 작업용 컨테이너처럼 Runner를 직접 시작해야 하는 환경에서는 아래를 실행합니다.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -13,8 +16,9 @@ source /root/ros2_ws/install/setup.bash
 ros2 launch ros_runner runner.launch.py
 ```
 
-외부 서버 SSH 주소와 모델 포트는 `ros_runner/config/runners.yaml`의 `inference_connection`에서 관리합니다.
-호스트 터널 서비스를 먼저 준비합니다. [런타임 설정](piper-runtime.md)을 참고하세요.
+외부 서버와 통신하는 방식은 `ros_runner/config/runners.yaml`에서 확인합니다.
+직접 연결의 주소·포트는 `inference_connection`에서 관리합니다.
+[런타임 설정](piper-runtime.md) · [SSH·공유 폴더 파일 추론](file-inference-exchange.md)
 
 ## 2. 실행 모드 선택
 
